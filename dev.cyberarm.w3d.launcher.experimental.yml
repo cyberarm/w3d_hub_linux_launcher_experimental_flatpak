@@ -5,7 +5,10 @@ sdk: org.freedesktop.Sdk
 build-options:
   build-args:
     - --share=network
+    # LOCAL TESTING
+    # - --filesystem=host
 finish-args:
+  - --allow=multiarch
   - --socket=wayland
   - --socket=fallback-x11
   - --socket=pulseaudio
@@ -13,6 +16,7 @@ finish-args:
   - --share=network
   - --share=ipc
   - --filesystem=host
+  - --talk-name=org.freedesktop.Flatpak
 
 command: w3d_hub_linux_launcher.sh
 
@@ -71,20 +75,29 @@ modules:
             <: 4.0.0
           url-template: https://github.com/libsdl-org/SDL/releases/download/release-${version}/SDL3-${version}.tar.gz
 
+  - name: rubygems
+    buildsystem: simple
+    build-commands:
+      - "bundle install"
+    sources:
+      - type: git
+        url: https://github.com/cyberarm/w3d_hub_linux_launcher
+        # Only update commit if gems have been updated
+        commit: 696ad711f2117f710048ea575ac9aa6265abe6cd
+
   - name: w3d_hub_linux_launcher
     buildsystem: simple
     build-commands:
-      - "ruby --version"
-      - "ls -lah"
+      # LOCAL TESTING
+      # - cp -pr /home/cyberarm/Code/w3d_hub_linux_launcher_mk2/* .
+
+      # PRIME bundler
       - "bundle install"
 
       - install -D w3d_hub_linux_launcher.sh /app/bin/w3d_hub_linux_launcher.sh
-      - ls -la /app/bin
       - install -D w3d_hub_linux_launcher.rb /app/w3d_hub_linux_launcher/w3d_hub_linux_launcher.rb
       - install -D Gemfile /app/w3d_hub_linux_launcher/Gemfile
       - install -D Gemfile.lock /app/w3d_hub_linux_launcher/Gemfile.lock
-      - ls -la lib
-      - ls -la media
       - cp -r lib/ /app/w3d_hub_linux_launcher/
       - cp -r media/ /app/w3d_hub_linux_launcher/
     sources:
@@ -92,4 +105,4 @@ modules:
         path: w3d_hub_linux_launcher.sh
       - type: git
         url: https://github.com/cyberarm/w3d_hub_linux_launcher
-        commit: 696ad711f2117f710048ea575ac9aa6265abe6cd
+        commit: 7f0405315cfe6198685d0e1701cbfaf6936543e9
